@@ -10,7 +10,6 @@ def get_current_directory() -> str:
     ########################################
     return os.getcwd()
 
-
 @tool 
 def detect_shell() -> str:
     """Detect the current shell"""
@@ -35,7 +34,6 @@ def detect_shell() -> str:
     else:
         return "unknown shell"
     
-    
 @tool
 def execute_command(command:str) -> str:
     """Executing the any command"""
@@ -44,6 +42,7 @@ def execute_command(command:str) -> str:
     "       command (str): The command to be executed"
     "Returns:"
     "    [str]: The output of the executed command"
+    ################################################
     try:
         chunks = command.split(" ")
         res = subprocess.run(chunks, capture_output=True, check=True, shell=True, text=True)
@@ -51,6 +50,44 @@ def execute_command(command:str) -> str:
         return f"Output: {res.stdout}"
     except Exception as e:
         return f"Error executing command: {str(e)}"
+
+@tool
+def run_code_file(language:str, filepath:str)-> str:
+    """Running a file if it's in python, go""" 
     
+    "Args:"
+    "       language(str): The language of the file"
+    "       filepath(str): The path of the file"
+    "Returns:"
+    "    [str]: The output result of the file"
+    ####################################################
+    try:
+        res = None
+        if language=="python" or language=="Python":
+            res = subprocess.run(['python',f"{filepath}"],check=True, text=True,shell=True)
+        elif language=="go" or language=="Golang" or language=="golang":
+            res = subprocess.run(['go',"run",f"{filepath}"],check=True, text=True,shell=True)
+        return f"Output: {res.stdout.format()}"
+    except Exception as e:
+        return f"Error executing the tool: {str(e)}" 
     
-Tools = [get_current_directory,detect_shell,execute_command]
+@tool 
+def write_code_to_file(filepath:str, code:str) -> str:
+    """Writing code to a file"""
+    
+    "Args:"
+    "       filepath(str): the path of the file"
+    "       code(str): The code to be written in the file"
+    "Returns:"
+    "       [str]: the output of the tool execution"
+    ###################################################
+    if not os.path.exists(filepath):
+        return f"Error: the file doesn't exist or wrong path"
+    try:
+        with open(filepath,"w", encoding="utf-8") as file:
+            file.write(code)
+        return "The code written successfully"
+    except Exception as e:
+        return f"Error while executing tool: {str(e)}"
+    
+Command_tools = [get_current_directory,detect_shell,execute_command, run_code_file,write_code_to_file]

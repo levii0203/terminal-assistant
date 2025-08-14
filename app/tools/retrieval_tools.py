@@ -17,10 +17,10 @@ def retrieve_code_from_file(filepath: str, query: str) -> str:
     Returns:
         str: Matching code snippets or an error message.
     """
-    if not os.path.exists(filepath):
-        return "Error: file doesn't exist"
-
+    ###############################################################
     try:
+        #check file
+        os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
         # Read file
         with open(filepath, "r", encoding="utf-8") as file:
             file_content = file.read()
@@ -47,7 +47,8 @@ def retrieve_code_from_file(filepath: str, query: str) -> str:
             return "\n\n".join([res.page_content for res in results])
         else:
             return "No relevant code found for the query."
-
+    except TypeError as e:
+        return f"Error: Invalid input type for filepath or code: {str(e)}"
     except Exception as e:
         return f"Error: {str(e)}"
     

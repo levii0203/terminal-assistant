@@ -72,22 +72,25 @@ def run_code_file(language:str, filepath:str)-> str:
         return f"Error executing the tool: {str(e)}" 
     
 @tool 
-def write_code_to_file(filepath:str, code:str) -> str:
-    """Writing code to a file"""
-    
-    "Args:"
-    "       filepath(str): the path of the file"
-    "       code(str): The code to be written in the file"
-    "Returns:"
-    "       [str]: the output of the tool execution"
-    ###################################################
-    if not os.path.exists(filepath):
-        return f"Error: the file doesn't exist or wrong path"
+def write_code_to_file(filepath: str, code: str) -> str:
+    """Write code to a specified file.
+
+    Args:
+        filepath (str): The path to the file where the code will be written.
+        code (str): The code to write to the file.
+
+    Returns:
+        str: A message indicating the result of the operation, either success or an error description.
+    """
+    ##################################################################
     try:
-        with open(filepath,"w", encoding="utf-8") as file:
+        os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+        with open(filepath, "w", encoding="utf-8") as file:
             file.write(code)
-        return "The code written successfully"
-    except Exception as e:
-        return f"Error while executing tool: {str(e)}"
+        return f"Code written successfully to {filepath}"
+    except (IOError, OSError) as e:
+        return f"Error writing to file {filepath}: {str(e)}"
+    except TypeError as e:
+        return f"Error: Invalid input type for filepath or code: {str(e)}"
     
 Command_tools = [get_current_directory,detect_shell,execute_command, run_code_file,write_code_to_file]
